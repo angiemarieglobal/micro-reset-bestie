@@ -183,7 +183,7 @@
 </div>
 
 <script>
-// Course Data (from Angie's actual video scripts)
+// ─── Course Data (from Angie's actual video scripts) ───
 const DAYS = [
   {
     day: 1, title: "Immediate Downshift",
@@ -292,7 +292,7 @@ const DAYS = [
   }
 ];
 
-// App State
+// ─── App State ───
 let state = {
   screen: "home",
   currentDay: 0,
@@ -307,7 +307,7 @@ let state = {
   trackerPeriod: "morning",
 };
 
-// Render Engine
+// ─── Render Engine ───
 function render() {
   const container = document.getElementById("screens");
   switch (state.screen) {
@@ -608,7 +608,7 @@ function renderComplete() {
     </div>`;
 }
 
-// Event Handlers
+// ─── Event Handlers ───
 function goScreen(screen) { state.screen = screen; state.showPractice = false; state.showJournal = false; state.practiceStep = 0; render(); window.scrollTo(0, 0); }
 function goToDay(i) { state.currentDay = i; state.screen = "day"; state.showPractice = false; state.showJournal = false; state.practiceStep = 0; render(); window.scrollTo(0, 0); }
 function startPractice() { state.showPractice = true; state.practiceStep = 0; render(); }
@@ -631,7 +631,27 @@ function updateTracker(field, value) {
 }
 
 function saveBaseline() { const el = document.getElementById("baseline-input"); if (el) state.baselineStatement = el.value; saveState(); render(); }
-function newRound() { state.completedDays = []; state.tracker = {}; state.journalEntries = {}; state.baselineStatement = ""; state.screen = "home"; saveState(); render(); window.scrollTo(0, 0); }
+
+function newRound() {
+  // Archive the completed round before resetting
+  try {
+    const history = JSON.parse(localStorage.getItem("microResetHistory") || "[]");
+    if (state.completedDays.length > 0) {
+      history.push({
+        round: history.length + 1,
+        completedAt: new Date().toISOString(),
+        daysCompleted: state.completedDays.length,
+        tracker: JSON.parse(JSON.stringify(state.tracker)),
+        journalEntries: JSON.parse(JSON.stringify(state.journalEntries)),
+        baselineStatement: state.baselineStatement
+      });
+      localStorage.setItem("microResetHistory", JSON.stringify(history));
+    }
+  } catch(e) {}
+  state.completedDays = []; state.tracker = {}; state.journalEntries = {};
+  state.baselineStatement = ""; state.screen = "home";
+  saveState(); render(); window.scrollTo(0, 0);
+}
 
 function calculateStreak() {
   if (state.completedDays.length === 0) return 0;
@@ -644,7 +664,7 @@ function calculateStreak() {
   return streak;
 }
 
-// Simple Chart Drawing
+// ─── Simple Chart Drawing ───
 function drawChart() {
   const canvas = document.getElementById("progress-chart");
   if (!canvas) return;
@@ -731,17 +751,37 @@ function attachEvents() {
   if (state.screen === "progress") setTimeout(drawChart, 50);
 }
 
-// Persistence (in-memory, survives within session)
+// ─── Persistence (localStorage, survives refresh + browser close) ───
+const STORAGE_KEY = "microResetState_v1";
 function saveState() {
-  try { window.__microResetState = JSON.parse(JSON.stringify(state)); } catch(e) {}
+  try {
+    const data = JSON.parse(JSON.stringify(state));
+    // Don't persist UI-only state
+    delete data.screen;
+    delete data.practiceStep;
+    delete data.showPractice;
+    delete data.showJournal;
+    delete data.trackerDay;
+    delete data.trackerPeriod;
+    data.lastSaved = new Date().toISOString();
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  } catch(e) {}
 }
 function loadState() {
-  if (window.__microResetState) {
-    Object.assign(state, window.__microResetState);
-  }
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+      const data = JSON.parse(saved);
+      if (data.completedDays) state.completedDays = data.completedDays;
+      if (data.tracker) state.tracker = data.tracker;
+      if (data.journalEntries) state.journalEntries = data.journalEntries;
+      if (data.baselineStatement) state.baselineStatement = data.baselineStatement;
+      if (data.currentDay !== undefined) state.currentDay = data.currentDay;
+    }
+  } catch(e) {}
 }
 
-// Init
+// ─── Init ───
 loadState();
 render();
 </script>
