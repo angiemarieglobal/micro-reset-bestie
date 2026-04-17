@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>The 7-Day Micro-Reset | Your Baseline Companion</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Montserrat:wght@300;400;500;600&display=swap');
+
+  :root {
+    --cream: #F4EFE7;
+    --sage: #A8B5A6;
+    --teal: #4A6B66;
+    --terracotta: #C97958;
+    --gold: #E8C88E;
+    --navy: #2C3E50;
+    --black: #000000;
+    --white: #FFFFFF;
+    --warm-white: #FAF8F5;
+    --soft-teal: rgba(74,107,102,0.08);
+    --soft-gold: rgba(232,200,142,0.15);
+    --soft-terra: rgba(201,121,88,0.08);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    background: var(--cream);
+    font-family: 'Montserrat', 'Helvetica Neue', Arial, sans-serif;
+    color: var(--navy);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  #app {
+    max-width: 440px;
+    margin: 0 auto;
+    background: var(--cream);
+    min-height: 100vh;
+    position: relative;
+  }
+
+  .top-accent {
+    height: 3px;
+    background: linear-gradient(90deg, var(--teal), var(--gold), var(--terracotta));
+  }
+
+  h1, h2, h3 { font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 400; }
+  .accent-text { font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; }
+  .label { font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase; }
+
+  button { font-family: 'Montserrat', sans-serif; cursor: pointer; transition: all 0.2s ease; }
+  button:active { transform: scale(0.98); }
+
+  .btn {
+    padding: 14px 28px; border-radius: 10px; font-size: 14px; font-weight: 500;
+    width: 100%; letter-spacing: 0.03em; border: none;
+  }
+  .btn-primary { background: var(--teal); color: var(--white); }
+  .btn-secondary { background: transparent; color: var(--teal); border: 1.5px solid var(--teal); }
+  .btn-gold { background: var(--gold); color: var(--navy); }
+  .btn-soft { background: var(--soft-teal); color: var(--teal); }
+
+  .back-btn {
+    background: none; border: none; font-size: 13px; color: var(--teal); padding: 0;
+    display: flex; align-items: center; gap: 6px;
+  }
+
+  input[type="range"] {
+    width: 100%; margin-top: 4px; accent-color: var(--teal); cursor: pointer;
+    height: 20px; background: transparent;
+  }
+
+  textarea {
+    width: 100%; min-height: 120px; padding: 16px; border-radius: 10px;
+    border: 1.5px solid var(--sage); font-family: 'Montserrat', sans-serif;
+    font-size: 14px; color: var(--navy); background: var(--warm-white);
+    resize: vertical; line-height: 1.6; outline: none;
+  }
+  textarea:focus { border-color: var(--teal); }
+  textarea::placeholder { color: var(--sage); }
+
+  .screen { display: none; }
+  .screen.active { display: block; animation: fadeIn 0.3s ease; }
+
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+  .day-card {
+    display: flex; align-items: center; gap: 14px; width: 100%; padding: 16px 18px;
+    background: var(--white); border: 1px solid rgba(74,107,102,0.12); border-radius: 12px;
+    text-align: left; transition: all 0.2s ease;
+  }
+  .day-card.completed { background: var(--soft-teal); }
+  .day-card.active-day { background: var(--soft-gold); border: 2px solid var(--gold); box-shadow: 0 2px 12px rgba(232,200,142,0.2); }
+
+  .day-circle {
+    width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center;
+    justify-content: center; font-family: 'Cormorant Garamond', serif; font-size: 16px;
+    font-weight: 600; flex-shrink: 0;
+  }
+  .day-circle.default { background: var(--cream); color: var(--navy); }
+  .day-circle.done { background: var(--teal); color: var(--white); }
+  .day-circle.current { background: var(--gold); color: var(--white); }
+
+  .progress-ring-bg { fill: none; stroke: var(--soft-teal); stroke-width: 8; }
+  .progress-ring-fill { fill: none; stroke: var(--teal); stroke-width: 8; stroke-linecap: round; transition: stroke-dashoffset 0.8s ease; }
+
+  .callout {
+    padding: 16px 20px; border-radius: 0 10px 10px 0;
+  }
+  .callout-terra { border-left: 3px solid var(--terracotta); background: var(--soft-terra); }
+  .callout-gold { background: var(--soft-gold); border-radius: 10px; }
+  .callout-sage { border-left: 3px solid var(--sage); background: rgba(168,181,166,0.08); }
+  .callout-teal { background: var(--soft-teal); border-radius: 12px; }
+
+  .practice-box { border: 1.5px solid var(--teal); border-radius: 12px; overflow: hidden; }
+  .practice-header { background: var(--teal); padding: 14px 20px; }
+  .practice-body { padding: 20px; }
+
+  .practice-step {
+    display: flex; gap: 14px; margin-bottom: 16px; transition: opacity 0.5s ease;
+  }
+  .practice-step.dimmed { opacity: 0.35; }
+  .practice-step:last-of-type { margin-bottom: 0; }
+
+  .step-circle {
+    width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0; display: flex;
+    align-items: center; justify-content: center; font-size: 12px; font-weight: 600; margin-top: 2px;
+  }
+  .step-circle.pending { background: var(--cream); color: var(--sage); }
+  .step-circle.current { background: var(--gold); color: var(--navy); }
+  .step-circle.done { background: var(--teal); color: var(--white); }
+
+  .tracker-bar {
+    position: relative; height: 6px; background: var(--soft-teal); border-radius: 3px;
+  }
+  .tracker-fill {
+    position: absolute; left: 0; top: 0; height: 100%; border-radius: 3px;
+    background: linear-gradient(90deg, var(--teal), var(--sage)); transition: width 0.3s ease;
+  }
+
+  .day-selector button {
+    width: 38px; height: 38px; border-radius: 50%; font-size: 13px; font-weight: 400;
+    border: 1px solid var(--sage); background: transparent; color: var(--navy);
+  }
+  .day-selector button.selected {
+    border: 2px solid var(--teal); background: var(--teal); color: var(--white); font-weight: 600;
+  }
+
+  .period-toggle { display: flex; gap: 0; }
+  .period-toggle button {
+    flex: 1; padding: 12px 0; border: 1.5px solid var(--teal); font-size: 13px;
+    text-transform: capitalize; font-weight: 500; background: transparent; color: var(--teal);
+  }
+  .period-toggle button:first-child { border-radius: 10px 0 0 10px; }
+  .period-toggle button:last-child { border-radius: 0 10px 10px 0; }
+  .period-toggle button.selected { background: var(--teal); color: var(--white); }
+
+  .streak-badge {
+    font-size: 13px; color: var(--gold); background: var(--soft-gold);
+    padding: 6px 16px; border-radius: 20px; letter-spacing: 0.03em;
+    display: inline-block;
+  }
+
+  .journal-entry { margin-bottom: 12px; border-left: 2px solid var(--gold); padding-left: 14px; }
+
+  .completion-check {
+    width: 70px; height: 70px; border-radius: 50%; background: var(--teal);
+    display: inline-flex; align-items: center; justify-content: center; margin-bottom: 20px;
+  }
+
+  .chart-container { padding: 16px 12px; }
+  .chart-label { font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; text-align: center; margin-bottom: 12px; }
+
+  .chart-canvas { width: 100%; height: 180px; }
+</style>
+</head>
+<body>
+
+<div id="app">
+  <div class="top-accent"></div>
+  <div id="screens"></div>
+</div>
+
+<script>
+// Course Data (from Angie's actual video scripts)
+const DAYS = [
+  {
+    day: 1, title: "Immediate Downshift",
+    anchor: "Abundance is my baseline.",
+    teaching: "Most of us, when we decide to make a change, we start at the wrong address. We start in our heads. We make a plan. We think about what we want. But here is the thing. When your nervous system is in survival mode, your brain is busy keeping you alive. It is not available for new perspectives or clear decisions. So we are not starting in your head today. We are starting in your body.",
+    practice: {
+      name: "Orienting + Physiological Sigh", duration: "90 seconds",
+      steps: [
+        "Let your eyes move slowly around the room. Not scanning for something. Just noticing. Let them land on something and rest there for a moment. A plant. A window. A cup. This is called orienting and it is one of the fastest ways to signal to your nervous system that the threat scan can stop.",
+        "Breathe in through your nose, about seventy percent full, and then take one small extra sip of air at the top. Then let it go slowly through your mouth. Make the exhale audible and unhurried. Three times. This is the physiological sigh. Your body already knows how to do this.",
+        "Now just breathe normally, but let the exhale get a little longer each time. Inhale four counts. Exhale six. Shoulders soft. Jaw loose. Let each out breath be the body saying: I am not in danger right now."
+      ]
+    },
+    integration: "Tonight, open your tracker. Rate yourself zero to ten on energy, pace, focus, and body tension. This number is your before. You are building a before and after. Give it something to measure.",
+    question: "Where is your body at, right this second? Is your jaw clenched? Are your shoulders up near your ears? Is your chest tight? Are you holding your breath?"
+  },
+  {
+    day: 2, title: "Interrupt the Pattern",
+    anchor: "My worth is inherent. My output is optional.",
+    teaching: "When did you learn that being busy meant being valuable? Because I think about the little girl who figured out, usually before she had words for it, that productivity meant safety. That output meant love. That if she was doing enough, she was enough. And that story went underground and became the operating system of an incredibly capable, incredibly tired adult woman who cannot figure out why she feels guilty when she rests. That is not a discipline problem. That is a conditioned nervous system.",
+    practice: {
+      name: "Vagal Toning (Voo Breath)", duration: "90 seconds",
+      steps: [
+        "Inhale slowly through your nose for four counts.",
+        "Now exhale with a soft voo sound. Let it vibrate. Let it hum in your chest and your throat. Four times. This directly tones the vagus nerve. It is not a gentle technique. It is a precise one.",
+        "On the last breath, roll your shoulders back and let them drop. Drop your jaw. Feel the weight of your body in the chair. This, right here, is what safety feels like. Not soft. Not passive. Grounded."
+      ]
+    },
+    integration: "Pick one thing today and do it at eighty percent speed. Just one. Notice whether the thinking gets clearer. Notice whether the quality changes. Regulated is not slower. It is more precise.",
+    question: "Where did I learn that urgency equals worth? Ask yourself this, not in your head but in your body. You do not need an answer. Just let the body remember."
+  },
+  {
+    day: 3, title: "Capacity for Calm",
+    anchor: "I return to centre quickly.",
+    teaching: "There is a difference between feeling calm and having the capacity for calm. Momentary calm is what happens when you take a forced breath after a stressful meeting. It helps. It is real. But it does not change your default. You go back to bracing as soon as the next thing hits because your system has not learned anything new. It has just paused. Capacity is different. Capacity is what happens when you consistently practise returning to safety when there is no crisis present. You practise the return when it is easy. So that when life gets loud and heavy and complicated, your body already knows the way home.",
+    practice: {
+      name: "Contact Points + Extended Exhale", duration: "90 seconds",
+      steps: [
+        "Feel three contact points between your body and whatever is beneath you. The backs of your thighs. Your feet on the floor. Your sit bones in the chair. Feel the weight of your body being held. You are not holding yourself up right now. Something else is doing that. Let yourself be held.",
+        "Breathe in for four. Long slow exhale for eight. Once more. Let the exhale keep going past where it feels comfortable to stop. That length tells your nervous system: we are not in danger. It is over. We can rest now.",
+        "And just ask your body: who am I when I am not bracing? Not a thought. A feeling. A loosening somewhere. Notice it. That loosening is you. That is centre."
+      ]
+    },
+    integration: "Before every transition today, take twenty seconds. Long exhale. Tongue away from the roof of your mouth. Shoulders down. Twenty seconds between each thing. Watch what that does to the quality of the whole day.",
+    question: "You will leave centre. You will. That is not failure. The practice is the return. How quickly can you come back today?"
+  },
+  {
+    day: 4, title: "Urgency Detox",
+    anchor: "I don't do urgency. I do alignment.",
+    teaching: "Urgency is not a priority system. It is a nervous system state. When your body is in activation, everything feels urgent because your brain is processing threat. Not actual threat. Perceived threat. The email that has not been answered. The thing you forgot to follow up on. To a regulated nervous system, those are inconveniences. Manageable. Real but not fires. To a dysregulated nervous system, every single one of them is a five-alarm emergency. And what urgency costs you is not just time. It is discernment. It is the ability to choose from your values instead of from your adrenaline.",
+    practice: {
+      name: "Soft Eyes + Sovereign Breath", duration: "90 seconds",
+      steps: [
+        "Soften your eyes. Let your gaze go wide and a little unfocused. Peripheral vision. Not tracking anything specific. Just taking in the whole room at once. This is soft eyes. A direct polyvagal cue that tells your nervous system: nothing to hunt, nothing hunting me. I am not in a threat response.",
+        "Just breathe naturally. But notice if the exhales want to lengthen on their own. Let them. You do not have to force this. Just get out of the way of your body doing what it already knows how to do.",
+        "From this place, ask: if I were making decisions from sovereignty right now, what is my one true priority today? Not five things. One. Let everything else fall away. That clarity you just accessed? That is what regulation gives you that urgency never can."
+      ]
+    },
+    integration: "Move one thing off today's list onto another day. Not because you are avoiding it. Because it is genuinely not today's job. Close that loop. Notice how your body responds to that one clear decision.",
+    question: "Check your tracker today. Look at Day One alongside today. Your brain has been arguing that nothing is shifting. The data is about to say otherwise."
+  },
+  {
+    day: 5, title: "Embodied Leadership",
+    anchor: "I lead from capacity, not urgency.",
+    teaching: "The words you use to describe yourself are not just descriptions. They are instructions. Your nervous system is listening to your internal narrative and running the corresponding physiological state. When you say I am someone who pushes through, your body activates. When you say I lead from capacity, something actually shifts. This is not positive thinking. This is how your brain and your body are in constant conversation. Today we start changing the language of that conversation.",
+    practice: {
+      name: "Sovereign Posture + Capacity Breath", duration: "90 seconds",
+      steps: [
+        "Sit tall. Not performance tall. Not bracing tall. Rooted. Feel the difference between holding your spine upright and your spine knowing it is worth protecting. Let your posture be sovereign, not effortful.",
+        "Breathe in for four, let the ribcage expand sideways, not just forward. Hold for one count. Exhale for six to eight. Three times. Feel what room feels like. Literal physical room in your body. That is capacity.",
+        "Ask: what is one decision I have been making from depletion that I could make differently from this place? You do not need the answer this second. Your nervous system already knows it. Let it surface in its own time today."
+      ]
+    },
+    integration: "Before your next significant conversation or decision today, one long exhale and the honest question: am I leading from capacity or urgency right now? You do not need to be at a ten. You just need to know where you are starting from.",
+    question: "Where have you led from urgency recently, and what did it cost you?"
+  },
+  {
+    day: 6, title: "Rest as Practice",
+    anchor: "Rest is part of my leadership.",
+    teaching: "This one is for the part of you that does not know how to turn off. The way your brain keeps running through the list even when the laptop is closed. The way you wake up at two AM already thinking about something from yesterday. The way falling asleep feels like losing a battle you were not ready to stop fighting. That is not a sleep problem. That is a completion problem. Your nervous system cannot drop into restoration when it believes the threat is still active. What you need is a completion ritual. A biological signal. Something your body recognises as: this is the close of the day. Not because everything got done. Because today is complete.",
+    practice: {
+      name: "Completion Signal + Surrender Breath", duration: "90 seconds",
+      steps: [
+        "Wherever you are, let your back soften into whatever is behind you. Let the surface do the holding. You are not holding yourself up right now. Nothing more is required of you tonight. Let that be true for just this moment.",
+        "Inhale for four. Long, slow exhale for six to eight. Twice more. On each exhale, let your body hear: I am not in danger. The day is complete. I can let this down now.",
+        "And just whisper, or think: today is complete. Not I did enough. Not I should have done more. Today is complete. Let your nervous system receive that as truth."
+      ]
+    },
+    integration: "Tonight before bed: write three things under done. Just three. Then one sentence: tomorrow's first step is this one thing. Close the laptop. Put it in another room if you can. Say out loud before you sleep: today is complete.",
+    question: "What would change if you truly believed that rest is not a reward you earn, but a practice your leadership requires?"
+  },
+  {
+    day: 7, title: "Baseline Installed",
+    anchor: "Calm is my default.",
+    teaching: "You did not complete a course. You carved a new neural pathway. It is not a highway yet. It is a worn path through tall grass. But it is yours. And every time you walk it, it gets clearer. More instinctive. More like home. The sequence we used all week, regulate first, then rewire the story, then gather the evidence, that sequence matters. You cannot think your way into a new baseline. But you can feel, speak, and prove your way there. And that is exactly what you did.",
+    practice: {
+      name: "Homecoming Practice + Evidence Gathering", duration: "90 seconds",
+      steps: [
+        "Return to the practice that worked best for you this week. The sigh. The long exhale with the contact points. The voo breath. Whichever one your body knows now. Do it for thirty seconds. Not as a technique. As a homecoming.",
+        "Hold the space. Breathe visibly. Let this be still.",
+        "Place your hand on your heart. Close your eyes if that feels right. And name three pieces of evidence from this week. Three moments where something shifted. A pause instead of a reaction. A choice that came from capacity instead of urgency. A moment where you came back faster than before. Small counts. Especially small."
+      ]
+    },
+    integration: "Write your baseline statement. My baseline is... In your own words. Something true. Something your body can receive, even a little, even now. Then write one Baseline Rule for the next fourteen days. One practice. One daily return. Write it somewhere you will see it.",
+    question: "Who is the woman who just finished seven days of choosing herself?"
+  }
+];
+
+// App State
+let state = {
+  screen: "home",
+  currentDay: 0,
+  completedDays: [],
+  tracker: {},
+  journalEntries: {},
+  baselineStatement: "",
+  practiceStep: 0,
+  showPractice: false,
+  showJournal: false,
+  trackerDay: 1,
+  trackerPeriod: "morning",
+};
+
+// Render Engine
+function render() {
+  const container = document.getElementById("screens");
+  switch (state.screen) {
+    case "home": container.innerHTML = renderHome(); break;
+    case "day": container.innerHTML = renderDay(); break;
+    case "tracker": container.innerHTML = renderTracker(); break;
+    case "progress": container.innerHTML = renderProgress(); break;
+    case "complete": container.innerHTML = renderComplete(); break;
+  }
+  attachEvents();
+}
+
+function renderHome() {
+  const completed = state.completedDays.length;
+  const streak = calculateStreak();
+  const allComplete = completed === 7;
+  const r = 54;
+  const c = 2 * Math.PI * r;
+  const offset = c - ((completed / 7) * c);
+
+  let dayCards = DAYS.map((d, i) => {
+    const isDone = state.completedDays.includes(d.day);
+    const isActive = !isDone && (i === 0 || state.completedDays.includes(DAYS[i-1].day));
+    const cardClass = isDone ? "day-card completed" : isActive ? "day-card active-day" : "day-card";
+    const circleClass = isDone ? "day-circle done" : isActive ? "day-circle current" : "day-circle default";
+    const circleContent = isDone ? "&#10003;" : d.day;
+    return `
+      <button class="${cardClass}" onclick="goToDay(${i})">
+        <div class="${circleClass}">${circleContent}</div>
+        <div>
+          <div style="font-family:'Cormorant Garamond',serif;font-size:15px;color:var(--navy);margin-bottom:2px">${d.title}</div>
+          <div class="accent-text" style="font-size:12px;color:var(--terracotta)">"${d.anchor}"</div>
+        </div>
+      </button>`;
+  }).join("");
+
+  return `
+    <div style="text-align:center;padding:30px 20px 10px">
+      <div class="label" style="color:var(--teal);margin-bottom:8px">Angie Marie Global</div>
+      <h1 style="font-size:26px;color:var(--navy);line-height:1.3">The 7-Day Micro-Reset</h1>
+      <p class="accent-text" style="font-size:14px;color:var(--terracotta);margin-top:8px">Your Baseline Companion</p>
+    </div>
+
+    <div style="display:flex;justify-content:center;padding:24px 0 16px">
+      <svg width="130" height="130" viewBox="0 0 130 130">
+        <circle cx="65" cy="65" r="${r}" class="progress-ring-bg"/>
+        <circle cx="65" cy="65" r="${r}" class="progress-ring-fill"
+          stroke-dasharray="${c}" stroke-dashoffset="${offset}" transform="rotate(-90 65 65)"/>
+        <text x="65" y="58" text-anchor="middle" font-family="'Cormorant Garamond',serif" font-size="28" fill="var(--navy)" font-weight="600">${completed}/7</text>
+        <text x="65" y="78" text-anchor="middle" font-family="'Montserrat',sans-serif" font-size="11" fill="var(--teal)" letter-spacing="0.08em">DAYS</text>
+      </svg>
+    </div>
+
+    ${streak > 1 ? `<div style="text-align:center;margin-bottom:16px"><span class="streak-badge">${streak} day streak</span></div>` : ""}
+
+    <div style="text-align:center;padding:0 30px;margin-bottom:24px">
+      <p class="accent-text" style="font-size:14px;color:var(--teal);line-height:1.6">
+        "We honour what kept you safe. Now we build what lets you breathe."
+      </p>
+    </div>
+
+    <div style="padding:0 20px;display:flex;flex-direction:column;gap:8px">
+      ${dayCards}
+    </div>
+
+    <div style="padding:20px 20px 8px;display:flex;gap:10px">
+      <button class="btn btn-secondary" onclick="goScreen('tracker')">My Tracker</button>
+      <button class="btn btn-soft" onclick="goScreen('progress')">My Progress</button>
+    </div>
+
+    ${allComplete ? `<div style="padding:12px 20px 0"><button class="btn btn-gold" onclick="goScreen('complete')">View My Completion</button></div>` : ""}
+    ${allComplete ? `<div style="padding:12px 20px 0"><button class="btn btn-secondary" onclick="newRound()">Begin Another Round</button></div>` : ""}
+
+    <div style="text-align:center;padding:28px 20px 20px">
+      <p class="accent-text" style="font-size:12px;color:var(--sage)">Path: Baseline Audit &#8594; 7-Day Micro-Reset &#8594; The Baseline Shift</p>
+    </div>`;
+}
+
+function renderDay() {
+  const d = DAYS[state.currentDay];
+  const isDone = state.completedDays.includes(d.day);
+
+  let practiceHTML = "";
+  if (!state.showPractice) {
+    practiceHTML = `<button class="btn btn-primary" onclick="startPractice()">Begin Today's Practice (${d.practice.duration})</button>`;
+  } else {
+    let stepsHTML = d.practice.steps.map((step, i) => {
+      const dimmed = state.practiceStep < i ? "dimmed" : "";
+      const circleClass = state.practiceStep > i ? "step-circle done" : state.practiceStep === i ? "step-circle current" : "step-circle pending";
+      const circleContent = state.practiceStep > i ? "&#10003;" : (i + 1);
+      return `<div class="practice-step ${dimmed}"><div class="${circleClass}">${circleContent}</div><p style="font-size:14px;line-height:1.65;margin:0">${step}</p></div>`;
+    }).join("");
+
+    let actionBtn = state.practiceStep < d.practice.steps.length - 1
+      ? `<button class="btn btn-soft" onclick="nextPracticeStep()" style="margin-top:20px">Next Step</button>`
+      : `<button class="btn btn-gold" onclick="completePractice(${d.day})" style="margin-top:20px">Practice Complete. I Did the Work.</button>`;
+
+    practiceHTML = `
+      <div class="practice-box">
+        <div class="practice-header">
+          <p class="label" style="color:rgba(255,255,255,0.7);margin-bottom:4px">${d.practice.duration} Practice</p>
+          <p style="font-family:'Cormorant Garamond',serif;font-size:17px;color:var(--white);margin:0">${d.practice.name}</p>
+        </div>
+        <div class="practice-body">${stepsHTML}${actionBtn}</div>
+      </div>`;
+  }
+
+  let journalHTML = "";
+  if (!state.showJournal) {
+    journalHTML = `<button class="btn btn-secondary" onclick="showJournal()">Write Today's Reflection</button>`;
+  } else {
+    const saved = state.journalEntries[d.day] || "";
+    journalHTML = `
+      <textarea id="journal-input" placeholder="What came up for you today? What did you notice in your body?">${saved}</textarea>
+      <button class="btn btn-soft" onclick="saveJournal(${d.day})" style="margin-top:10px">Save Reflection</button>`;
+  }
+
+  return `
+    <div style="padding:16px 20px 0">
+      <button class="back-btn" onclick="goScreen('home')">&#8592; Back to Overview</button>
+    </div>
+
+    <div style="padding:20px 24px;text-align:center">
+      <div class="label" style="color:var(--terracotta);margin-bottom:6px">Day ${d.day} of 7</div>
+      <h2 style="font-size:24px;color:var(--navy);margin-bottom:12px">${d.title}</h2>
+      <div style="display:inline-block;background:var(--soft-gold);padding:10px 20px;border-radius:8px">
+        <p class="accent-text" style="font-size:15px;color:var(--navy);line-height:1.4">"${d.anchor}"</p>
+      </div>
+    </div>
+
+    <div style="padding:0 24px;margin-bottom:24px">
+      <div class="callout callout-terra">
+        <p style="font-size:14px;line-height:1.7">${d.teaching}</p>
+      </div>
+    </div>
+
+    <div style="padding:0 24px;margin-bottom:24px">
+      <div class="callout-gold" style="padding:16px 20px">
+        <p class="label" style="color:var(--gold);margin-bottom:8px">Reflection</p>
+        <p class="accent-text" style="font-size:14px;color:var(--navy);line-height:1.6">${d.question}</p>
+      </div>
+    </div>
+
+    <div style="padding:0 24px;margin-bottom:24px">${practiceHTML}</div>
+
+    <div style="padding:0 24px;margin-bottom:24px">
+      <div class="callout callout-sage">
+        <p class="label" style="color:var(--sage);margin-bottom:8px">Today's Integration</p>
+        <p style="font-size:14px;line-height:1.65">${d.integration}</p>
+      </div>
+    </div>
+
+    <div style="padding:0 24px;margin-bottom:24px">${journalHTML}</div>
+
+    ${isDone ? `<div style="text-align:center;padding:10px 24px 24px"><div class="callout-teal" style="padding:12px 24px;display:inline-block"><p style="font-family:'Cormorant Garamond',serif;font-size:14px;color:var(--teal)">Day ${d.day} complete. You showed up. That matters.</p></div></div>` : ""}
+
+    <div style="text-align:center;padding:0 24px 30px">
+      <p class="accent-text" style="font-size:14px;color:var(--terracotta)">I love you, Angie x</p>
+    </div>`;
+}
+
+function renderTracker() {
+  const key = `day${state.trackerDay}_${state.trackerPeriod}`;
+  const current = state.tracker[key] || { energy: 5, pace: 5, focus: 5, tension: 5 };
+
+  let dayBtns = [1,2,3,4,5,6,7].map(d => {
+    const sel = state.trackerDay === d ? "selected" : "";
+    return `<button class="${sel}" onclick="selectTrackerDay(${d})">${d}</button>`;
+  }).join("");
+
+  const mSel = state.trackerPeriod === "morning" ? "selected" : "";
+  const eSel = state.trackerPeriod === "evening" ? "selected" : "";
+
+  function sliderHTML(label, field, val) {
+    return `
+      <div style="margin-bottom:16px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+          <span class="label" style="color:var(--navy)">${label}</span>
+          <span style="font-family:'Cormorant Garamond',serif;font-size:22px;color:var(--teal);font-weight:600;min-width:28px;text-align:right" id="val-${field}">${val}</span>
+        </div>
+        <div class="tracker-bar"><div class="tracker-fill" style="width:${val*10}%" id="bar-${field}"></div></div>
+        <input type="range" min="0" max="10" value="${val}" oninput="updateTracker('${field}', this.value)">
+      </div>`;
+  }
+
+  return `
+    <div style="padding:16px 20px 0">
+      <button class="back-btn" onclick="goScreen('home')">&#8592; Back</button>
+    </div>
+
+    <div style="text-align:center;padding:20px 24px 10px">
+      <h2 style="font-size:22px;color:var(--navy);margin-bottom:6px">Baseline Tracker</h2>
+      <p style="font-size:13px;color:var(--sage)">Zero to ten. Morning and evening. This is how you see the shift.</p>
+    </div>
+
+    <div class="day-selector" style="display:flex;gap:6px;padding:16px 20px;justify-content:center;flex-wrap:wrap">
+      ${dayBtns}
+    </div>
+
+    <div class="period-toggle" style="padding:0 20px;margin-bottom:20px">
+      <button class="${mSel}" onclick="selectPeriod('morning')">morning</button>
+      <button class="${eSel}" onclick="selectPeriod('evening')">evening</button>
+    </div>
+
+    <div style="padding:0 24px">
+      ${sliderHTML("Energy", "energy", current.energy)}
+      ${sliderHTML("Pace", "pace", current.pace)}
+      ${sliderHTML("Focus", "focus", current.focus)}
+      ${sliderHTML("Body Tension", "tension", current.tension)}
+    </div>
+
+    <div style="padding:20px 24px;text-align:center">
+      <p class="accent-text" style="font-size:13px;color:var(--teal)">
+        Your brain will try to tell you nothing is changing. The tracker will prove it wrong.
+      </p>
+    </div>`;
+}
+
+function renderProgress() {
+  const hasData = Object.keys(state.tracker).length > 1;
+
+  let journalHTML = "";
+  const entries = Object.entries(state.journalEntries);
+  if (entries.length > 0) {
+    journalHTML = `<div style="padding:16px 24px"><p class="label" style="color:var(--teal);margin-bottom:12px">Your Reflections</p>` +
+      entries.map(([day, text]) => `<div class="journal-entry"><p class="label" style="color:var(--terracotta);margin-bottom:4px">Day ${day}</p><p style="font-size:13px;line-height:1.5">${text}</p></div>`).join("") + `</div>`;
+  }
+
+  let baselineHTML = "";
+  if (state.baselineStatement) {
+    baselineHTML = `<div style="margin:10px 24px 24px;text-align:center;background:var(--soft-gold);padding:20px;border-radius:12px"><p class="label" style="color:var(--gold);margin-bottom:8px">My Baseline Statement</p><p style="font-family:'Cormorant Garamond',serif;font-size:18px;color:var(--navy);line-height:1.4">"${state.baselineStatement}"</p></div>`;
+  }
+
+  let chartHTML = "";
+  if (hasData) {
+    chartHTML = `<div class="chart-container"><p class="chart-label" style="color:var(--teal)">Your Shift Over 7 Days</p><canvas id="progress-chart" class="chart-canvas"></canvas></div>`;
+  } else {
+    chartHTML = `<div style="text-align:center;padding:40px 30px"><p style="font-size:14px;color:var(--sage);line-height:1.6">Your progress chart will appear here once you have logged two or more days of tracker data. Go to your tracker and start recording.</p></div>`;
+  }
+
+  return `
+    <div style="padding:16px 20px 0">
+      <button class="back-btn" onclick="goScreen('home')">&#8592; Back</button>
+    </div>
+
+    <div style="text-align:center;padding:20px 24px 10px">
+      <h2 style="font-size:22px;color:var(--navy);margin-bottom:6px">Your Shift</h2>
+      <p style="font-size:13px;color:var(--sage)">Evidence your brain cannot argue with.</p>
+    </div>
+
+    ${chartHTML}
+    ${journalHTML}
+    ${baselineHTML}`;
+}
+
+function renderComplete() {
+  return `
+    <div style="padding:16px 20px 0">
+      <button class="back-btn" onclick="goScreen('home')">&#8592; Back</button>
+    </div>
+
+    <div style="text-align:center;padding:30px 30px 20px">
+      <div class="completion-check"><span style="font-size:30px;color:var(--white)">&#10003;</span></div>
+      <h2 style="font-size:24px;color:var(--navy);margin-bottom:16px">Seven days. Done.</h2>
+      <p style="font-size:14px;line-height:1.7">You did something that most people say they will do and never actually do. You chose yourself, in the middle of a real life, for seven days in a row. That is not nothing. That is everything.</p>
+    </div>
+
+    <div style="padding:0 24px;margin-bottom:20px">
+      <div class="callout-teal" style="padding:20px">
+        <p style="font-size:14px;line-height:1.7">You carved a new neural pathway. It is not a highway yet. It is a worn path through tall grass. But it is yours. And every time you walk it, it gets clearer. More instinctive. More like home.</p>
+      </div>
+    </div>
+
+    <div style="padding:0 24px;margin-bottom:24px">
+      <p class="label" style="color:var(--teal);margin-bottom:10px">Write Your Baseline Statement</p>
+      <p style="font-size:13px;color:var(--sage);margin-bottom:12px;line-height:1.5">My baseline is... In your own words. Something true. Something your body can receive, even a little, even now.</p>
+      <div style="display:flex;gap:8px;align-items:flex-start">
+        <span class="accent-text" style="font-size:16px;color:var(--terracotta);margin-top:10px">My baseline is</span>
+        <textarea id="baseline-input" placeholder="..." style="min-height:80px">${state.baselineStatement}</textarea>
+      </div>
+      <button class="btn btn-gold" onclick="saveBaseline()" style="margin-top:10px">Anchor My Baseline</button>
+    </div>
+
+    <div style="padding:0 24px 10px">
+      <div style="border-left:3px solid var(--gold);padding:16px 20px;background:var(--soft-gold);border-radius:0 10px 10px 0">
+        <p class="label" style="color:var(--gold);margin-bottom:8px">Your Next Fourteen Days</p>
+        <p style="font-size:14px;line-height:1.65">Write one Baseline Rule. One practice. One daily return. Write it somewhere you will see it. The practice is the return. The return is the practice.</p>
+      </div>
+    </div>
+
+    <div style="padding:16px 24px">
+      <button class="btn btn-secondary" onclick="newRound()">Begin Another Round</button>
+    </div>
+
+    <div style="text-align:center;padding:16px 24px 30px">
+      <p class="accent-text" style="font-size:15px;color:var(--terracotta);margin-bottom:8px">"Abundance is my baseline. And I return to it quickly."</p>
+      <p class="accent-text" style="font-size:13px;color:var(--sage)">I love you, Angie x</p>
+    </div>`;
+}
+
+// Event Handlers
+function goScreen(screen) { state.screen = screen; state.showPractice = false; state.showJournal = false; state.practiceStep = 0; render(); window.scrollTo(0, 0); }
+function goToDay(i) { state.currentDay = i; state.screen = "day"; state.showPractice = false; state.showJournal = false; state.practiceStep = 0; render(); window.scrollTo(0, 0); }
+function startPractice() { state.showPractice = true; state.practiceStep = 0; render(); }
+function nextPracticeStep() { state.practiceStep++; render(); }
+function completePractice(day) { if (!state.completedDays.includes(day)) state.completedDays.push(day); state.showPractice = false; saveState(); render(); }
+function showJournal() { state.showJournal = true; render(); }
+function saveJournal(day) { const el = document.getElementById("journal-input"); if (el) state.journalEntries[day] = el.value; state.showJournal = false; saveState(); render(); }
+function selectTrackerDay(d) { state.trackerDay = d; render(); }
+function selectPeriod(p) { state.trackerPeriod = p; render(); }
+
+function updateTracker(field, value) {
+  const key = `day${state.trackerDay}_${state.trackerPeriod}`;
+  if (!state.tracker[key]) state.tracker[key] = { energy: 5, pace: 5, focus: 5, tension: 5 };
+  state.tracker[key][field] = parseInt(value);
+  const valEl = document.getElementById(`val-${field}`);
+  const barEl = document.getElementById(`bar-${field}`);
+  if (valEl) valEl.textContent = value;
+  if (barEl) barEl.style.width = `${value * 10}%`;
+  saveState();
+}
+
+function saveBaseline() { const el = document.getElementById("baseline-input"); if (el) state.baselineStatement = el.value; saveState(); render(); }
+function newRound() { state.completedDays = []; state.tracker = {}; state.journalEntries = {}; state.baselineStatement = ""; state.screen = "home"; saveState(); render(); window.scrollTo(0, 0); }
+
+function calculateStreak() {
+  if (state.completedDays.length === 0) return 0;
+  const sorted = [...state.completedDays].sort((a, b) => a - b);
+  let streak = 1;
+  for (let i = sorted.length - 1; i > 0; i--) {
+    if (sorted[i] - sorted[i-1] === 1) streak++;
+    else break;
+  }
+  return streak;
+}
+
+// Simple Chart Drawing
+function drawChart() {
+  const canvas = document.getElementById("progress-chart");
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d");
+  const dpr = window.devicePixelRatio || 1;
+  const rect = canvas.getBoundingClientRect();
+  canvas.width = rect.width * dpr;
+  canvas.height = rect.height * dpr;
+  ctx.scale(dpr, dpr);
+  const W = rect.width;
+  const H = rect.height;
+  const pad = { top: 20, right: 20, bottom: 30, left: 36 };
+  const plotW = W - pad.left - pad.right;
+  const plotH = H - pad.top - pad.bottom;
+
+  // Gather data
+  let points = { energy: [], focus: [], tension: [] };
+  let labels = [];
+  for (let d = 1; d <= 7; d++) {
+    const m = state.tracker[`day${d}_morning`];
+    if (m) {
+      labels.push(`D${d}`);
+      points.energy.push(m.energy);
+      points.focus.push(m.focus);
+      points.tension.push(m.tension);
+    }
+  }
+  if (labels.length < 2) return;
+
+  // Grid
+  ctx.strokeStyle = "rgba(74,107,102,0.1)";
+  ctx.lineWidth = 1;
+  for (let i = 0; i <= 10; i += 2) {
+    const y = pad.top + plotH - (i / 10) * plotH;
+    ctx.beginPath(); ctx.moveTo(pad.left, y); ctx.lineTo(W - pad.right, y); ctx.stroke();
+    ctx.fillStyle = "#A8B5A6"; ctx.font = "10px Montserrat,sans-serif"; ctx.textAlign = "right";
+    ctx.fillText(i, pad.left - 6, y + 3);
+  }
+  // X labels
+  ctx.textAlign = "center"; ctx.fillStyle = "#A8B5A6"; ctx.font = "10px Montserrat,sans-serif";
+  labels.forEach((l, i) => {
+    const x = pad.left + (i / (labels.length - 1)) * plotW;
+    ctx.fillText(l, x, H - 8);
+  });
+
+  function drawLine(data, color, dashed) {
+    ctx.beginPath(); ctx.strokeStyle = color; ctx.lineWidth = 2.5;
+    if (dashed) ctx.setLineDash([6, 4]); else ctx.setLineDash([]);
+    data.forEach((v, i) => {
+      const x = pad.left + (i / (data.length - 1)) * plotW;
+      const y = pad.top + plotH - (v / 10) * plotH;
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+    // Dots
+    data.forEach((v, i) => {
+      const x = pad.left + (i / (data.length - 1)) * plotW;
+      const y = pad.top + plotH - (v / 10) * plotH;
+      ctx.beginPath(); ctx.arc(x, y, 4, 0, Math.PI * 2); ctx.fillStyle = color; ctx.fill();
+      ctx.beginPath(); ctx.arc(x, y, 2, 0, Math.PI * 2); ctx.fillStyle = "#fff"; ctx.fill();
+    });
+    ctx.setLineDash([]);
+  }
+
+  drawLine(points.energy, "#4A6B66", false);
+  drawLine(points.focus, "#E8C88E", false);
+  drawLine(points.tension, "#C97958", true);
+
+  // Legend
+  const legendY = H - 2;
+  ctx.font = "10px Montserrat,sans-serif";
+  [{ label: "Energy", color: "#4A6B66", x: pad.left },
+   { label: "Focus", color: "#E8C88E", x: pad.left + 70 },
+   { label: "Tension", color: "#C97958", x: pad.left + 130 }].forEach(l => {
+    ctx.fillStyle = l.color;
+    ctx.fillRect(l.x, legendY - 8, 12, 3);
+    ctx.fillStyle = "#2C3E50";
+    ctx.textAlign = "left";
+    ctx.fillText(l.label, l.x + 16, legendY - 3);
+  });
+}
+
+function attachEvents() {
+  if (state.screen === "progress") setTimeout(drawChart, 50);
+}
+
+// Persistence (in-memory, survives within session)
+function saveState() {
+  try { window.__microResetState = JSON.parse(JSON.stringify(state)); } catch(e) {}
+}
+function loadState() {
+  if (window.__microResetState) {
+    Object.assign(state, window.__microResetState);
+  }
+}
+
+// Init
+loadState();
+render();
+</script>
+</body>
+</html>
